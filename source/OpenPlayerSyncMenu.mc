@@ -44,6 +44,19 @@ class SyncFlowController {
         ctrl.start(useFreshCache, replaceCurrent);
     }
 
+    // Re-sync the playlists already selected, without listing every playlist
+    // from the server first. Falls back to the full flow when nothing is
+    // selected yet.
+    static function openQuickSync(showPlaybackOnFinish as Boolean) as Void {
+        var ctrl = new SyncFlowController();
+        ctrl.setShowPlaybackOnFinish(showPlaybackOnFinish);
+        ctrl.startQuick();
+    }
+
+    static function canQuickSync(storage as StorageManager) as Boolean {
+        return storage.isConfigured() && storage.loadSyncState().selectedPlaylistIds.size() > 0;
+    }
+
     function setShowPlaybackOnFinish(val as Boolean) as Void {
         _showPlaybackOnFinish = val;
     }
@@ -82,6 +95,15 @@ class SyncFlowController {
         }
 
         beginPlaylistFetch(replaceCurrent);
+    }
+
+    function startQuick() as Void {
+        _cancelled = false;
+        if (!canQuickSync(_storage)) {
+            start(false, false);
+            return;
+        }
+        startForegroundTrackFetch(false);
     }
 
     function beginPlaylistFetch(replaceCurrent as Boolean) as Void {
@@ -320,7 +342,7 @@ class SyncFlowController {
         );
     }
 
-    function startForegroundTrackFetch() as Void {
+    function startForegroundTrackFetch(replaceCurrent as Boolean) as Void {
         _syncState = _storage.loadSyncState();
         var count = _syncState.selectedPlaylistIds.size();
         if (count == 0) {
@@ -351,10 +373,10 @@ class SyncFlowController {
             UiHelper.loadStr($.Rez.Strings.labelFetchingTracks),
             null
         );
-        WatchUi.switchToView(
+        UiHelper.showScreen(
             _progressBar,
             new SyncProgressBackDelegate(method(:cancelForegroundFetch)),
-            WatchUi.SLIDE_IMMEDIATE
+            replaceCurrent
         );
 
         startForegroundPoll();
@@ -786,7 +808,7 @@ class SyncCheckboxDelegate extends WatchUi.Menu2InputDelegate {
         var syncState = _storage.loadSyncState();
         syncState.selectedPlaylistIds = _draftSelectedIds;
         _storage.saveSyncState(syncState);
-        _controller.startForegroundTrackFetch();
+        _controller.startForegroundTrackFetch(true);
     }
 
     function onBack() as Void {
@@ -832,7 +854,7 @@ class SyncErrorMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :retry_playlists) {
             _controller.beginPlaylistFetch(true);
         } else if (id == :retry_fetch) {
-            _controller.startForegroundTrackFetch();
+            _controller.startForegroundTrackFetch(true);
         } else if (id == :use_cached) {
             var cached = _controller.loadPlaylistsFallback();
             if (cached.size() > 0) {

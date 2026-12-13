@@ -86,6 +86,8 @@
     <string id="toastAllUpToDate">All tracks up to date</string>
     <string id="subOptions">Sync, Mode</string>
     <string id="subSyncAction">Add or update</string>
+    <string id="labelQuickSync">Update playlists</string>
+    <string id="subQuickSync">Selected only</string>
     <string id="subPodcastModeOn">30s skip</string>
     <string id="subPodcastModeOff">Music (shuffle/repeat)</string>
     <string id="subQrScan">Scan on phone</string>

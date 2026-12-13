@@ -506,8 +506,18 @@ class DelegateFlowTests {
 
         storage.setServer("https://jellyfin.example.com");
         storage.setAuthToken("tok_cfg");
+        storage.saveSyncState(new SyncState());
         var cfgMenu = new OptionsMenu();
         Test.assertMessage(cfgMenu.findItemById(:sync) != -1, "Configured OptionsMenu must show :sync");
+        Test.assertEqualMessage(cfgMenu.findItemById(:quick_sync), -1, "OptionsMenu must hide :quick_sync without a saved selection");
+
+        var selected = new SyncState();
+        selected.addPlaylist("pl_1");
+        storage.saveSyncState(selected);
+        Test.assertMessage(SyncFlowController.canQuickSync(storage), "canQuickSync should be true when configured with a saved selection");
+        var quickMenu = new OptionsMenu();
+        Test.assertMessage(quickMenu.findItemById(:quick_sync) != -1, "OptionsMenu must show :quick_sync with a saved selection");
+        storage.saveSyncState(new SyncState());
 
         Application.Storage.setValue("synced_tracks_str", "t1|s1|Song 1|Alb|Art|100|1000|pl_1");
         var revBefore = getApp().getLibraryRevision();

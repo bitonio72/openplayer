@@ -86,6 +86,8 @@
     <string id="toastAllUpToDate">Усі треки актуальні</string>
     <string id="subOptions">Синхр., меню</string>
     <string id="subSyncAction">Додати/онов.</string>
+    <string id="labelQuickSync">Оновити списки</string>
+    <string id="subQuickSync">Лише вибрані</string>
     <string id="subPodcastModeOn">Пропуск 30с</string>
     <string id="subPodcastModeOff">Музика (повтор)</string>
     <string id="subQrScan">Сканувати QR</string>

@@ -82,6 +82,16 @@ class PlaybackPlaylistsMenu extends WatchUi.Menu2 {
             ));
         }
 
+        if (SyncFlowController.canQuickSync(storage)) {
+            addItem(new WatchUi.IconMenuItem(
+                UiHelper.loadStr($.Rez.Strings.labelQuickSync),
+                UiHelper.loadStr($.Rez.Strings.subQuickSync),
+                :quick_sync,
+                new NavIconDrawable(:sync),
+                null
+            ));
+        }
+
         addItem(new WatchUi.IconMenuItem(
             UiHelper.loadStr($.Rez.Strings.labelOptions),
             UiHelper.loadStr($.Rez.Strings.subOptions),
@@ -132,6 +142,8 @@ class PlaybackPlaylistsDelegate extends WatchUi.Menu2InputDelegate {
                 }
             } else if (id == :sync) {
                 SyncFlowController.openSync(false, false, false);
+            } else if (id == :quick_sync) {
+                SyncFlowController.openQuickSync(false);
             } else if (id == :options) {
                 OpenPlayerOptionsFlow.pushOptions();
             } else if (id == :about) {

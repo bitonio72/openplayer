@@ -28,6 +28,16 @@ class OptionsMenu extends WatchUi.Menu2 {
             ));
         }
 
+        if (SyncFlowController.canQuickSync(storage)) {
+            addItem(new WatchUi.IconMenuItem(
+                UiHelper.loadStr($.Rez.Strings.labelQuickSync),
+                UiHelper.loadStr($.Rez.Strings.subQuickSync),
+                :quick_sync,
+                new NavIconDrawable(:sync),
+                null
+            ));
+        }
+
         addItem(new WatchUi.ToggleMenuItem(
             UiHelper.loadStr($.Rez.Strings.labelSwitchPodcast),
             {
@@ -95,6 +105,8 @@ class OptionsMenuDelegate extends WatchUi.Menu2InputDelegate {
         var id = item.getId();
         if (id == :sync) {
             SyncFlowController.openSync(false, false, false);
+        } else if (id == :quick_sync) {
+            SyncFlowController.openQuickSync(false);
         } else if (id == :mode_podcast) {
             var isPod = (item as WatchUi.ToggleMenuItem).isEnabled();
             getApp().setMode(isPod ? "podcast" : "music");
